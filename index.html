@@ -1,1 +1,325 @@
+<!DOCTYPE html>
+<!-- Idioma de la página: español -->
+<html lang="es">
+<head>
+  <!-- Codificación para que se vean bien las tildes y la ñ -->
+  <meta charset="UTF-8">
+  <!-- Hace que la página se adapte a móviles y tablets -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartCrop Control | Proyecto Intermodular ASIR</title>
+  <meta name="description" content="SmartCrop Control: sistema de sensorización agrícola y control de riego sobre Raspberry Pi 5. Proyecto intermodular ASIR, IES Triana.">
 
+  <style>
+    /* ===== GENERAL: tipografía y color de fondo de toda la página ===== */
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #2f3a33;
+      background-color: #f2f5f2;
+    }
+
+    /* ===== CABECERA: bloque verde oscuro con el título ===== */
+    header {
+      background-color: #1b4332;
+      color: #ffffff;
+      text-align: center;
+      padding: 40px 20px 30px 20px;
+    }
+    header h1 {
+      margin: 0 0 10px 0;
+      font-size: 40px;
+    }
+    header p {
+      margin: 6px 0;
+      font-size: 18px;
+    }
+    /* Línea pequeña con el centro y el curso */
+    header .centro {
+      font-size: 15px;
+      color: #b7d3c3;
+    }
+
+    /* ===== NAVEGACIÓN: enlaces internos en fila ===== */
+    nav {
+      background-color: #2d6a4f;
+      text-align: center;
+      padding: 10px;
+    }
+    /* flex-wrap permite que los enlaces pasen a otra línea en pantallas pequeñas */
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    nav a {
+      display: block;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+    }
+    nav a:hover {
+      background-color: #1b4332;
+    }
+
+    /* ===== CONTENIDO PRINCIPAL: columna centrada ===== */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Cada sección es una caja blanca con borde */
+    section {
+      background-color: #ffffff;
+      border: 1px solid #cfd8d2;
+      border-radius: 8px;
+      padding: 20px 25px;
+      margin-bottom: 25px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #1b4332;
+      border-bottom: 2px solid #52b788;
+      padding-bottom: 6px;
+    }
+    h3 {
+      margin: 0 0 8px 0;
+      color: #2d6a4f;
+      font-size: 18px;
+    }
+
+    /* ===== TARJETAS: se colocan en fila y saltan de línea si no caben ===== */
+    .tarjetas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    article {
+      flex: 1 1 260px;          /* ancho mínimo 260px, crecen para ocupar el espacio */
+      background-color: #f2f5f2;
+      border: 1px solid #cfd8d2;
+      border-radius: 6px;
+      padding: 15px;
+    }
+    article p, article ul {
+      margin: 0;
+    }
+    article ul {
+      padding-left: 20px;
+    }
+
+    /* Cuadro destacado (nota importante) */
+    .nota {
+      background-color: #e3efe7;
+      border-left: 5px solid #2d6a4f;
+      padding: 10px 15px;
+      margin-top: 15px;
+    }
+
+    /* ===== BOTONES DE ENLACES ===== */
+    .botones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .boton {
+      display: inline-block;
+      background-color: #2d6a4f;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      padding: 12px 24px;
+      border-radius: 6px;
+    }
+    .boton:hover {
+      background-color: #1b4332;
+    }
+
+    /* ===== PIE DE PÁGINA ===== */
+    footer {
+      background-color: #1b4332;
+      color: #ffffff;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== CABECERA ===== -->
+  <header>
+    <h1>SmartCrop Control</h1>
+    <p>Sistema integrado de sensorización agrícola y control de actuadores con administración centralizada en red</p>
+    <p class="centro">ASIR — IES Triana (Curso 26/27)</p>
+  </header>
+
+  <!-- ===== NAVEGACIÓN con enlaces internos (cada # lleva al id de una sección) ===== -->
+  <nav>
+    <ul>
+      <li><a href="#descripcion">Descripción</a></li>
+      <li><a href="#arquitectura">Arquitectura</a></li>
+      <li><a href="#modulos">Módulos ASIR</a></li>
+      <li><a href="#estado">Estado y fases</a></li>
+      <li><a href="#enlaces">Enlaces</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <!-- ===== 1. DESCRIPCIÓN Y NECESIDAD ===== -->
+    <section id="descripcion">
+      <h2>Descripción y necesidad</h2>
+      <p>
+        <strong>SmartCrop Control</strong> es una solución IoT para monitorizar la temperatura y la humedad de un cultivo
+        o invernadero y accionar de forma remota las electroválvulas de riego. Todo funciona en un único nodo:
+        una <strong>Raspberry Pi 5</strong> con Ubuntu Server.
+      </p>
+
+      <div class="tarjetas">
+        <article>
+          <h3>El problema</h3>
+          <p>
+            Las soluciones comerciales de sensorización suelen requerir equipos propietarios, licencias anuales y
+            servidores de terceros. Esto pone en riesgo la privacidad de los datos y obliga a tener Internet permanente,
+            algo poco adecuado para pequeñas y medianas explotaciones.
+          </p>
+        </article>
+        <article>
+          <h3>La solución</h3>
+          <p>
+            Un sistema <strong>on-premise</strong> dentro de la red local (LAN): la Raspberry Pi capta los datos,
+            los guarda en su propia base de datos y publica un panel web. No depende de ninguna nube comercial
+            y se basa en software libre.
+          </p>
+        </article>
+      </div>
+
+      <p class="nota">
+        Por seguridad, el acceso al panel web está restringido a la red local (LAN) y no se exponen puertos hacia Internet.
+      </p>
+    </section>
+
+    <!-- ===== 2. ARQUITECTURA Y TECNOLOGÍAS ===== -->
+    <section id="arquitectura">
+      <h2>Arquitectura y tecnologías</h2>
+      <p>El sistema se organiza en tres capas independientes:</p>
+
+      <div class="tarjetas">
+        <article>
+          <h3>1. Captación y actuación</h3>
+          <ul>
+            <li>Raspberry Pi 5 (8 GB RAM) con refrigeración activa</li>
+            <li>Sensor digital DHT22 (temperatura y humedad)</li>
+            <li>Módulo de relés de 2 canales, con cableado Dupont</li>
+            <li>Conexión a través de los pines GPIO</li>
+          </ul>
+        </article>
+        <article>
+          <h3>2. Servidor local y red</h3>
+          <ul>
+            <li>Ubuntu Server de 64 bits, sin entorno gráfico (modo consola, headless)</li>
+            <li>Pila LAMP: Apache2, MySQL/MariaDB y PHP 8.x</li>
+            <li>Scripts en Python 3 para leer el GPIO y controlar los relés</li>
+            <li>Scripts Bash con cron para las copias de seguridad</li>
+            <li>Cortafuegos UFW con los puertos 22/TCP (SSH), 80/TCP (HTTP) y 443/TCP (HTTPS con SSL/TLS)</li>
+          </ul>
+        </article>
+        <article>
+          <h3>3. Usuario y acceso (LAN)</h3>
+          <ul>
+            <li>PCs, tablets y móviles conectados al router de la instalación</li>
+            <li>Panel web responsive en HTML5, CSS3 y JavaScript</li>
+            <li>Dirección IP estática de la Raspberry: X.X.X.X/X (pendiente de fijar en la red definitiva)</li>
+          </ul>
+        </article>
+      </div>
+
+      <h3 style="margin-top: 20px;">Almacenamiento</h3>
+      <ul>
+        <li><strong>Tarjeta microSD de 32 GB:</strong> sistema operativo y servicios.</li>
+        <li><strong>SSD externo de 2 TB:</strong> copias de seguridad y almacenamiento persistente.</li>
+      </ul>
+    </section>
+
+    <!-- ===== 3. INTEGRACIÓN DE MÓDULOS ASIR ===== -->
+    <section id="modulos">
+      <h2>Integración de módulos ASIR</h2>
+      <div class="tarjetas">
+        <article>
+          <h3>Fundamentos de hardware</h3>
+          <p>Conexionado de los pines GPIO, alimentación y diagnóstico de la Raspberry Pi 5, el DHT22 y el módulo de relés.</p>
+        </article>
+        <article>
+          <h3>Implantación y Administración de sistemas operativos</h3>
+          <p>Instalación y configuración de Ubuntu Server, gestión de usuarios y servicios, y automatización con scripts.</p>
+        </article>
+        <article>
+          <h3>Redes y Servicios de red</h3>
+          <p>Direccionamiento IP estático, acceso por SSH y despliegue del servidor web Apache dentro de la LAN.</p>
+        </article>
+        <article>
+          <h3>Seguridad y alta disponibilidad</h3>
+          <p>Cortafuegos UFW, contraseñas con hash seguro, permisos de acceso, HTTPS y copias de seguridad automáticas con cron.</p>
+        </article>
+        <article>
+          <h3>Gestión de bases de datos</h3>
+          <p>Diseño de la base de datos <code>smartcrop_db</code> (usuarios, dispositivos, lecturas y actuaciones) con claves foráneas y usuarios de mínimo privilegio.</p>
+        </article>
+        <article>
+          <h3>Implantación de aplicaciones web</h3>
+          <p>Panel en HTML5, CSS3 y JavaScript, con una API local en PHP que consulta la base de datos y acciona los relés.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== 4. ESTADO DEL PROYECTO Y FASES ===== -->
+    <section id="estado">
+      <h2>Estado del proyecto y fases</h2>
+      <p>
+        Las fases 1 y 2 (elección de la idea y anteproyecto) están completadas. Ahora se está cerrando la
+        transición hacia la <strong>Fase 3: Diseño técnico</strong> (red, servicios, base de datos
+        <code>smartcrop_db</code> y prototipo en Figma).
+      </p>
+
+      <!-- Lista ordenada: el proyecto se organiza en 7 épicas en Jira -->
+      <ol>
+        <li><strong>Elección de idea y viabilidad</strong> (septiembre 2026): completada.</li>
+        <li><strong>Anteproyecto y planificación inicial</strong> (hasta el 15/11/2026): completada.</li>
+        <li><strong>Diseño técnico de infraestructura y datos</strong> (16/11/2026 – 20/12/2026): fase actual.</li>
+        <li><strong>Despliegue del sistema operativo y servicios LAMP</strong> (08/01/2027 – 28/02/2027).</li>
+        <li><strong>Desarrollo IoT y lógica de control</strong> (01/03/2027 – 30/04/2027).</li>
+        <li><strong>Protocolo de pruebas y validación</strong> (01/05/2027 – 20/05/2027).</li>
+        <li><strong>Documentación final, memoria y defensa</strong> (21/05/2027 – 15/06/2027).</li>
+      </ol>
+      <p>La gestión se hace con metodología ágil en Jira: tablero Kanban y cronograma por épicas, tareas y subtareas.</p>
+    </section>
+
+    <!-- ===== 5. ENLACES DEL PROYECTO ===== -->
+    <section id="enlaces">
+      <h2>Enlaces del proyecto</h2>
+      <div class="botones">
+        <a class="boton" href="https://github.com/AntonioPilar/SmartCrop-Control" target="_blank" rel="noopener">Repositorio en GitHub</a>
+        <a class="boton" href="https://iestriana-team-oqp27xh5.atlassian.net/jira/software/projects/SCRUM/boards/1" target="_blank" rel="noopener">Tablero de Jira</a>
+        <a class="boton" href="https://www.figma.com/make/8VaSUoeQfaq9c10xKLD8BL/Dise%C3%B1ar-panel-de-control-IoT?t=UNQ4Mj2KgcM7ofj5-1" target="_blank" rel="noopener">Prototipo en Figma</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== PIE DE PÁGINA ===== -->
+  <footer>
+    <p>SmartCrop Control — Proyecto intermodular de ASIR</p>
+    <p>Autor: Antonio Pilar Moya · IES Triana · Curso 26/27</p>
+  </footer>
+
+</body>
+</html>
