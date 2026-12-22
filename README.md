@@ -153,15 +153,6 @@ El proyecto se desarrolla en **7 fases (épicas)** entre **septiembre de 2026 y 
 - **Pruebas:** hasta disponer del hardware en el laboratorio, se trabaja con datos simulados o locales. La validación física de campo se realizará en el IES Triana.
  
 ---
- 
-## Diseño técnico
- 
-La documentación de diseño estará disponible en la carpeta **[`/docs`](./docs)** del repositorio:
- 
-- **Diagrama de topología** de la arquitectura de cinco capas.
-- **Modelo Entidad-Relación** de la base de datos `smartcrop_db`.
-- **Esquema de direccionamiento IP** (`X.X.X.X/X`) y políticas de UFW.
- 
 ---
  
 ## Enlaces del proyecto
