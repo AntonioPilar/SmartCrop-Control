@@ -7,7 +7,7 @@
   <!-- Hace que la página se adapte a móviles y tablets -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SmartCrop Control | Proyecto Intermodular ASIR</title>
-  <meta name="description" content="SmartCrop Control: sistema de sensorización agrícola y control de riego sobre Raspberry Pi 5. Proyecto intermodular ASIR, IES Triana.">
+  <meta name="description" content="SmartCrop Control: sensorización agrícola y control de riego con ESP32 PLUS, MQTT y Raspberry Pi 5. Proyecto intermodular ASIR, IES Triana.">
 
   <style>
     /* ===== GENERAL: tipografía y color de fondo de toda la página ===== */
@@ -35,7 +35,6 @@
       margin: 6px 0;
       font-size: 18px;
     }
-    /* Línea pequeña con el centro y el curso */
     header .centro {
       font-size: 15px;
       color: #b7d3c3;
@@ -52,10 +51,10 @@
       list-style: none;
       margin: 0;
       padding: 0;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
+      display: flex;            /* pone los enlaces del menú en fila, uno al lado del otro */
+      flex-wrap: wrap;          /* si no caben en la pantalla, pasan a la línea siguiente */
+      justify-content: center;  /* centra los enlaces en horizontal dentro de la barra */
+      gap: 10px;                /* separación de 10px entre un enlace y el siguiente */
     }
     nav a {
       display: block;
@@ -70,7 +69,7 @@
 
     /* ===== CONTENIDO PRINCIPAL: columna centrada ===== */
     main {
-      max-width: 960px;
+      max-width: 960px;         /* el contenido nunca pasa de 960px de ancho, así no se estira en pantallas grandes */
       margin: 0 auto;
       padding: 20px;
     }
@@ -81,7 +80,7 @@
       border: 1px solid #cfd8d2;
       border-radius: 8px;
       padding: 20px 25px;
-      margin-bottom: 25px;
+      margin-bottom: 25px;      /* espacio de 25px por debajo de cada caja, para separarla de la siguiente */
     }
     h2 {
       margin-top: 0;
@@ -97,9 +96,9 @@
 
     /* ===== TARJETAS: se colocan en fila y saltan de línea si no caben ===== */
     .tarjetas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
+      display: flex;            /* coloca las tarjetas en fila, una al lado de otra */
+      flex-wrap: wrap;          /* si no caben, la tarjeta baja a la línea siguiente (útil en móvil) */
+      gap: 15px;                /* separación de 15px entre tarjetas */
     }
     article {
       flex: 1 1 260px;          /* ancho mínimo 260px, crecen para ocupar el espacio */
@@ -115,7 +114,7 @@
       padding-left: 20px;
     }
 
-    /* Cuadro destacado (nota importante) */
+    /* Cuadro destacado (notas importantes) */
     .nota {
       background-color: #e3efe7;
       border-left: 5px solid #2d6a4f;
@@ -125,9 +124,9 @@
 
     /* ===== BOTONES DE ENLACES ===== */
     .botones {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
+      display: flex;            /* coloca los botones en fila */
+      flex-wrap: wrap;          /* si no caben, pasan a la línea siguiente */
+      gap: 15px;                /* separación de 15px entre botones */
     }
     .boton {
       display: inline-block;
@@ -158,7 +157,7 @@
   <!-- ===== CABECERA ===== -->
   <header>
     <h1>SmartCrop Control</h1>
-    <p>Sistema integrado de sensorización agrícola y control de actuadores con administración centralizada en red</p>
+    <p>Sistema integrado de sensorización agrícola, telemetría MQTT y control de actuadores sobre arquitectura distribuida</p>
     <p class="centro">ASIR — IES Triana (Curso 26/27)</p>
   </header>
 
@@ -166,6 +165,7 @@
   <nav>
     <ul>
       <li><a href="#descripcion">Descripción</a></li>
+      <li><a href="#cambios">Cambio de arquitectura</a></li>
       <li><a href="#arquitectura">Arquitectura</a></li>
       <li><a href="#modulos">Módulos ASIR</a></li>
       <li><a href="#estado">Estado y fases</a></li>
@@ -179,115 +179,158 @@
     <section id="descripcion">
       <h2>Descripción y necesidad</h2>
       <p>
-        <strong>SmartCrop Control</strong> es una solución IoT para monitorizar la temperatura y la humedad de un cultivo
-        o invernadero y accionar de forma remota las electroválvulas de riego. Todo funciona en un único nodo:
-        una <strong>Raspberry Pi 5</strong> con Ubuntu Server.
+        <strong>SmartCrop Control</strong> es una solución IoT para vigilar el microclima de un cultivo o invernadero
+        y accionar su riego desde un panel web. Un nodo de campo con <strong>ESP32 PLUS</strong> mide cinco magnitudes
+        y envía los datos por <strong>MQTT</strong> a una <strong>Raspberry Pi 5</strong> que los guarda y los muestra.
       </p>
 
       <div class="tarjetas">
         <article>
           <h3>El problema</h3>
           <p>
-            Las soluciones comerciales de sensorización suelen requerir equipos propietarios, licencias anuales y
-            servidores de terceros. Esto pone en riesgo la privacidad de los datos y obliga a tener Internet permanente,
-            algo poco adecuado para pequeñas y medianas explotaciones.
+            Las soluciones comerciales suelen requerir equipos propietarios, licencias anuales y servidores de terceros.
+            Esto pone en riesgo la privacidad de los datos y obliga a tener Internet permanente, algo poco adecuado
+            para pequeñas y medianas explotaciones.
           </p>
         </article>
         <article>
           <h3>La solución</h3>
           <p>
-            Un sistema <strong>on-premise</strong> dentro de la red local (LAN): la Raspberry Pi capta los datos,
-            los guarda en su propia base de datos y publica un panel web. No depende de ninguna nube comercial
-            y se basa en software libre.
+            Un sistema <strong>on-premise</strong> dentro de la red local (LAN): los datos no salen a Internet,
+            se almacenan en una base de datos propia y todo el software es libre. No depende de ninguna nube comercial.
           </p>
         </article>
       </div>
+    </section>
 
+    <!-- ===== 2. NOTA DEL CAMBIO DE ARQUITECTURA ===== -->
+    <section id="cambios">
+      <h2>Control de cambios (diciembre 2026)</h2>
+      <p>
+        Durante el desarrollo se produjo un <strong>pivote técnico autorizado por el departamento</strong> para
+        aprovechar el material que presta el IES Triana. El proyecto pasó de leer un sensor directamente por GPIO
+        en la Raspberry Pi a una <strong>arquitectura distribuida</strong>:
+      </p>
+      <ul>
+        <li><strong>Antes:</strong> Raspberry Pi 5 con sensor DHT22 y módulo de relés conectados por GPIO.</li>
+        <li><strong>Ahora:</strong> ESP32 PLUS con 5 sensores y pantalla OLED I2C, que publica por MQTT hacia la Raspberry Pi 5.</li>
+      </ul>
+      <p>Esta decisión aporta tres ventajas:</p>
+      <ul>
+        <li>Resuelve la adaptación de señales analógicas (ADC) y buses I2C.</li>
+        <li>Separa la captación de datos de la capa de servidor.</li>
+        <li>Permite hacer pruebas simuladas o locales en casa y dejar la validación física de campo para el laboratorio del IES Triana.</li>
+      </ul>
       <p class="nota">
-        Por seguridad, el acceso al panel web está restringido a la red local (LAN) y no se exponen puertos hacia Internet.
+        VPN (WireGuard) y Cloudflare Tunnel quedan solo como <strong>mejora opcional final</strong>.
+        El núcleo del proyecto sigue siendo exclusivamente LAN.
       </p>
     </section>
 
-    <!-- ===== 2. ARQUITECTURA Y TECNOLOGÍAS ===== -->
+    <!-- ===== 3. ARQUITECTURA Y TECNOLOGÍAS ===== -->
     <section id="arquitectura">
       <h2>Arquitectura y tecnologías</h2>
-      <p>El sistema se organiza en tres capas independientes:</p>
+      <p>El sistema se organiza en cinco capas independientes. Las órdenes de riego siguen el camino inverso:
+        Web → Raspberry Pi 5 → MQTT → ESP32 PLUS → riego.</p>
 
       <div class="tarjetas">
         <article>
-          <h3>1. Captación y actuación</h3>
+          <h3>1. Sensores de campo</h3>
           <ul>
-            <li>Raspberry Pi 5 (8 GB RAM) con refrigeración activa</li>
-            <li>Sensor digital DHT22 (temperatura y humedad)</li>
-            <li>Módulo de relés de 2 canales, con cableado Dupont</li>
-            <li>Conexión a través de los pines GPIO</li>
+            <li>Temperatura lineal</li>
+            <li>Humedad de suelo (sonda capacitiva)</li>
+            <li>Luz</li>
+            <li>Presión barométrica</li>
+            <li>Sonido / humedad ambiental</li>
           </ul>
         </article>
         <article>
-          <h3>2. Servidor local y red</h3>
+          <h3>2. Nodo de control (ESP32 PLUS)</h3>
           <ul>
-            <li>Ubuntu Server de 64 bits, sin entorno gráfico (modo consola, headless)</li>
-            <li>Pila LAMP: Apache2, MySQL/MariaDB y PHP 8.x</li>
-            <li>Scripts en Python 3 para leer el GPIO y controlar los relés</li>
-            <li>Scripts Bash con cron para las copias de seguridad</li>
-            <li>Cortafuegos UFW con los puertos 22/TCP (SSH), 80/TCP (HTTP) y 443/TCP (HTTPS con SSL/TLS)</li>
+            <li>Lectura de sensores por ADC / I2C</li>
+            <li>Pantalla OLED I2C con las mediciones y el estado del riego</li>
+            <li>Cliente MQTT: publica telemetría y recibe consignas</li>
+            <li>Control del relé y de la minibomba de agua</li>
           </ul>
         </article>
         <article>
-          <h3>3. Usuario y acceso (LAN)</h3>
+          <h3>3. Red local (Wi-Fi + MQTT)</h3>
           <ul>
-            <li>PCs, tablets y móviles conectados al router de la instalación</li>
-            <li>Panel web responsive en HTML5, CSS3 y JavaScript</li>
-            <li>Dirección IP estática de la Raspberry: X.X.X.X/X (pendiente de fijar en la red definitiva)</li>
+            <li>Mensajes JSON por publicación/suscripción</li>
+            <li>Tráfico dentro de la LAN, sin salir a Internet</li>
+            <li>Dirección IP estática de la Raspberry: X.X.X.X/X (pendiente de fijar)</li>
+          </ul>
+        </article>
+        <article>
+          <h3>4. Servidor local (Raspberry Pi 5)</h3>
+          <ul>
+            <li>Raspberry Pi 5 de 8 GB con Ubuntu Server de 64 bits, sin entorno gráfico (headless)</li>
+            <li>Bróker Eclipse Mosquitto</li>
+            <li>Suscriptor en Python 3 que valida el JSON y lo guarda en MariaDB</li>
+            <li>Apache2 + PHP 8.x para el panel web</li>
+            <li>Cortafuegos UFW</li>
+          </ul>
+        </article>
+        <article>
+          <h3>5. Aplicación web LAN</h3>
+          <p>Panel adaptable a escritorio y móvil, con cinco secciones:</p>
+          <ul>
+            <li>Dashboard</li>
+            <li>Monitorización</li>
+            <li>Control</li>
+            <li>Dispositivos</li>
+            <li>Administración</li>
           </ul>
         </article>
       </div>
 
-      <h3 style="margin-top: 20px;">Almacenamiento</h3>
+      <h3 style="margin-top: 20px;">Seguridad y almacenamiento</h3>
       <ul>
-        <li><strong>Tarjeta microSD de 32 GB:</strong> sistema operativo y servicios.</li>
-        <li><strong>SSD externo de 2 TB:</strong> copias de seguridad y almacenamiento persistente.</li>
+        <li><strong>UFW:</strong> permite 22/TCP (SSH), 80/TCP (HTTP), 443/TCP (HTTPS con SSL/TLS) y 1883/TCP (MQTT) solo desde la subred LAN.</li>
+        <li><strong>Roles:</strong> el Administrador acciona el riego; el Operador solo consulta. Cada orden queda registrada para su auditoría.</li>
+        <li><strong>microSD de 32 GB:</strong> sistema operativo y servicios.</li>
+        <li><strong>SSD externo de 2 TB:</strong> copias de seguridad (Bash + cron) y almacenamiento persistente.</li>
       </ul>
     </section>
 
-    <!-- ===== 3. INTEGRACIÓN DE MÓDULOS ASIR ===== -->
+    <!-- ===== 4. INTEGRACIÓN DE MÓDULOS ASIR ===== -->
     <section id="modulos">
       <h2>Integración de módulos ASIR</h2>
       <div class="tarjetas">
         <article>
           <h3>Fundamentos de hardware</h3>
-          <p>Conexionado de los pines GPIO, alimentación y diagnóstico de la Raspberry Pi 5, el DHT22 y el módulo de relés.</p>
+          <p>Conexionado del ESP32 PLUS con los sensores, la pantalla OLED I2C y el relé, alimentación y diagnóstico del hardware IoT.</p>
         </article>
         <article>
           <h3>Implantación y Administración de sistemas operativos</h3>
-          <p>Instalación y configuración de Ubuntu Server, gestión de usuarios y servicios, y automatización con scripts.</p>
+          <p>Instalación y configuración de Ubuntu Server headless, gestión de usuarios y servicios, y automatización con scripts.</p>
         </article>
         <article>
           <h3>Redes y Servicios de red</h3>
-          <p>Direccionamiento IP estático, acceso por SSH y despliegue del servidor web Apache dentro de la LAN.</p>
+          <p>Direccionamiento IP estático, acceso por SSH, bróker MQTT Mosquitto y servidor web Apache dentro de la LAN.</p>
         </article>
         <article>
           <h3>Seguridad y alta disponibilidad</h3>
-          <p>Cortafuegos UFW, contraseñas con hash seguro, permisos de acceso, HTTPS y copias de seguridad automáticas con cron.</p>
+          <p>Cortafuegos UFW, HTTPS, contraseñas con hash, control de roles y copias de seguridad automáticas con cron.</p>
         </article>
         <article>
           <h3>Gestión de bases de datos</h3>
-          <p>Diseño de la base de datos <code>smartcrop_db</code> (usuarios, dispositivos, lecturas y actuaciones) con claves foráneas y usuarios de mínimo privilegio.</p>
+          <p>Base de datos <code>smartcrop_db</code> en MariaDB con cinco tablas (usuarios, dispositivos, sensores, lecturas y actuaciones) y usuarios de mínimo privilegio.</p>
         </article>
         <article>
           <h3>Implantación de aplicaciones web</h3>
-          <p>Panel en HTML5, CSS3 y JavaScript, con una API local en PHP que consulta la base de datos y acciona los relés.</p>
+          <p>Panel en HTML5, CSS3 y JavaScript, con una API local en PHP que consulta la base de datos y envía las órdenes de riego.</p>
         </article>
       </div>
     </section>
 
-    <!-- ===== 4. ESTADO DEL PROYECTO Y FASES ===== -->
+    <!-- ===== 5. ESTADO DEL PROYECTO Y FASES ===== -->
     <section id="estado">
       <h2>Estado del proyecto y fases</h2>
       <p>
-        Las fases 1 y 2 (elección de la idea y anteproyecto) están completadas. Ahora se está cerrando la
-        transición hacia la <strong>Fase 3: Diseño técnico</strong> (red, servicios, base de datos
-        <code>smartcrop_db</code> y prototipo en Figma).
+        Las fases 1 y 2 (elección de la idea y anteproyecto) están completadas. Se está terminando la
+        <strong>Fase 3: Diseño técnico</strong> (red, servicios, base de datos <code>smartcrop_db</code> y prototipo en Figma).
+        Hasta disponer del hardware en el laboratorio, las pruebas se hacen con datos simulados o locales.
       </p>
 
       <!-- Lista ordenada: el proyecto se organiza en 7 épicas en Jira -->
@@ -295,7 +338,7 @@
         <li><strong>Elección de idea y viabilidad</strong> (septiembre 2026): completada.</li>
         <li><strong>Anteproyecto y planificación inicial</strong> (hasta el 15/11/2026): completada.</li>
         <li><strong>Diseño técnico de infraestructura y datos</strong> (16/11/2026 – 20/12/2026): fase actual.</li>
-        <li><strong>Despliegue del sistema operativo y servicios LAMP</strong> (08/01/2027 – 28/02/2027).</li>
+        <li><strong>Despliegue del sistema operativo y servicios</strong> (08/01/2027 – 28/02/2027).</li>
         <li><strong>Desarrollo IoT y lógica de control</strong> (01/03/2027 – 30/04/2027).</li>
         <li><strong>Protocolo de pruebas y validación</strong> (01/05/2027 – 20/05/2027).</li>
         <li><strong>Documentación final, memoria y defensa</strong> (21/05/2027 – 15/06/2027).</li>
@@ -303,7 +346,7 @@
       <p>La gestión se hace con metodología ágil en Jira: tablero Kanban y cronograma por épicas, tareas y subtareas.</p>
     </section>
 
-    <!-- ===== 5. ENLACES DEL PROYECTO ===== -->
+    <!-- ===== 6. ENLACES DEL PROYECTO ===== -->
     <section id="enlaces">
       <h2>Enlaces del proyecto</h2>
       <div class="botones">
