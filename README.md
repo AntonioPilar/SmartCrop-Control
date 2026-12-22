@@ -151,7 +151,9 @@ El proyecto se desarrolla en **7 fases (épicas)** entre **septiembre de 2026 y 
 - **Fase 2 (Anteproyecto):** finalizada.
 - **Fase 3 (Diseño técnico):** en su tramo final, con la arquitectura distribuida, el modelo de datos de cinco tablas y el prototipo en Figma ya definidos.
 - **Pruebas:** hasta disponer del hardware en el laboratorio, se trabaja con datos simulados o locales. La validación física de campo se realizará en el IES Triana.
- 
+
+---
+
 ## Enlaces del proyecto
  
 | Recurso | Enlace |
